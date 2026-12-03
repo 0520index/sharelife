@@ -3,6 +3,7 @@ import {
   Calculator,
   CalendarClock,
   CheckCircle2,
+  ClipboardList,
   Cloud,
   CloudOff,
   Home,
@@ -39,6 +40,11 @@ export function DashboardTab({
   const totalChecklist = state.checklist.length;
   const checklistProgress =
     totalChecklist > 0 ? Math.round((purchasedCount / totalChecklist) * 100) : 0;
+
+  const todos = state.todos ?? [];
+  const doneTodos = todos.filter((t) => t.done).length;
+  const todoProgress =
+    todos.length > 0 ? Math.round((doneTodos / todos.length) * 100) : 0;
 
   return (
     <div className="space-y-4 pb-6">
@@ -201,6 +207,29 @@ export function DashboardTab({
           </div>
         </button>
       </div>
+
+      {/* やることリスト進捗カード */}
+      <button
+        type="button"
+        onClick={() => onNavigate('todo')}
+        className="w-full rounded-2xl border border-slate-200/80 bg-white p-4 text-left shadow-sm active:scale-[0.99]"
+      >
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <ClipboardList className="h-4 w-4 text-violet-500" />
+            <h3 className="text-sm font-bold text-slate-800">引っ越しやることリスト</h3>
+          </div>
+          <span className="text-xs font-extrabold text-violet-600">
+            {doneTodos} / {todos.length} 完了
+          </span>
+        </div>
+        <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+          <div
+            className="h-full rounded-full bg-violet-500 transition-all"
+            style={{ width: `${todoProgress}%` }}
+          />
+        </div>
+      </button>
 
       {/* 初期費用の内訳ミニサマリー */}
       <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">

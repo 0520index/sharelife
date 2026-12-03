@@ -2,6 +2,7 @@ import {
   Calculator,
   CalendarClock,
   CheckSquare,
+  ClipboardList,
   Home,
   Settings,
 } from 'lucide-react';
@@ -14,9 +15,10 @@ interface BottomNavProps {
 
 const NAV_ITEMS: { id: TabId; label: string; icon: typeof Home }[] = [
   { id: 'dashboard', label: 'ホーム', icon: Home },
-  { id: 'initial', label: '初期費用', icon: Calculator },
+  { id: 'initial', label: '初期', icon: Calculator },
   { id: 'monthly', label: '毎月', icon: CalendarClock },
   { id: 'checklist', label: '購入', icon: CheckSquare },
+  { id: 'todo', label: 'やること', icon: ClipboardList },
   { id: 'settings', label: '設定', icon: Settings },
 ];
 
@@ -42,7 +44,7 @@ export function BottomNav({ activeTab, onChange }: BottomNavProps) {
                   isActive ? 'scale-110 stroke-[2.3]' : 'stroke-[1.8]'
                 }`}
               />
-              <span className={`text-[11px] ${isActive ? 'font-bold' : 'font-medium'}`}>
+              <span className={`text-[10px] ${isActive ? 'font-bold' : 'font-medium'}`}>
                 {label}
               </span>
             </button>

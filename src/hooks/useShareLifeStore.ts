@@ -15,21 +15,26 @@ const ROOM_CODE_KEY = 'sharelife_room_code_v1';
 
 export type SyncStatus = 'local' | 'syncing' | 'synced' | 'error';
 
+function normalizeState(parsed: Partial<ShareLifeState>): ShareLifeState {
+  return {
+    ...DEFAULT_STATE,
+    ...parsed,
+    partners: {
+      partnerA: { ...DEFAULT_STATE.partners.partnerA, ...parsed.partners?.partnerA },
+      partnerB: { ...DEFAULT_STATE.partners.partnerB, ...parsed.partners?.partnerB },
+    },
+    splitSettings: { ...DEFAULT_STATE.splitSettings, ...parsed.splitSettings },
+    property: { ...DEFAULT_STATE.property, ...parsed.property },
+    todos: Array.isArray(parsed.todos) ? parsed.todos : DEFAULT_STATE.todos,
+  };
+}
+
 function loadInitialState(): ShareLifeState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_STATE;
     const parsed = JSON.parse(raw) as Partial<ShareLifeState>;
-    return {
-      ...DEFAULT_STATE,
-      ...parsed,
-      partners: {
-        partnerA: { ...DEFAULT_STATE.partners.partnerA, ...parsed.partners?.partnerA },
-        partnerB: { ...DEFAULT_STATE.partners.partnerB, ...parsed.partners?.partnerB },
-      },
-      splitSettings: { ...DEFAULT_STATE.splitSettings, ...parsed.splitSettings },
-      property: { ...DEFAULT_STATE.property, ...parsed.property },
-    };
+    return normalizeState(parsed);
   } catch {
     return DEFAULT_STATE;
   }
@@ -131,7 +136,7 @@ export function useShareLifeStore() {
         const next = (payload as { state?: ShareLifeState }).state;
         if (!next) return;
         isRemoteUpdateRef.current = true;
-        setState(next);
+        setState(normalizeState(next));
         setSyncStatus('synced');
       })
       .subscribe();
@@ -148,7 +153,7 @@ export function useShareLifeStore() {
       }
       if (data) {
         isRemoteUpdateRef.current = true;
-        setState(data);
+        setState(normalizeState(data));
         setSyncStatus('synced');
         setSyncError(null);
       } else {

@@ -5,6 +5,7 @@ import { DashboardTab } from './components/DashboardTab';
 import { InitialCostTab } from './components/InitialCostTab';
 import { MonthlyCostTab } from './components/MonthlyCostTab';
 import { SettingsTab } from './components/SettingsTab';
+import { TodoTab } from './components/TodoTab';
 import { useShareLifeStore } from './hooks/useShareLifeStore';
 import { TabId } from './types';
 
@@ -13,6 +14,7 @@ const TAB_TITLES: Record<TabId, string> = {
   initial: '初期費用の計算',
   monthly: '毎月の生活費',
   checklist: '購入チェックリスト',
+  todo: 'やることリスト',
   settings: '設定・2人で共有',
 };
 
@@ -63,6 +65,9 @@ export function App() {
           )}
           {activeTab === 'checklist' && (
             <ChecklistTab state={state} onUpdate={updateState} />
+          )}
+          {activeTab === 'todo' && (
+            <TodoTab state={state} onUpdate={updateState} />
           )}
           {activeTab === 'settings' && (
             <SettingsTab

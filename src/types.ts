@@ -60,6 +60,18 @@ export interface ChecklistItem {
   memo?: string;
 }
 
+export type TodoTiming = 'before' | 'after';
+export type TodoAssignee = 'both' | 'partnerA' | 'partnerB';
+
+export interface TodoItem {
+  id: string;
+  title: string;
+  timing: TodoTiming;
+  assignee: TodoAssignee;
+  done: boolean;
+  memo?: string;
+}
+
 export interface ShareLifeState {
   partners: {
     partnerA: Partner;
@@ -70,8 +82,9 @@ export interface ShareLifeState {
   initialCosts: InitialCostItem[];
   monthlyCosts: MonthlyCostItem[];
   checklist: ChecklistItem[];
+  todos: TodoItem[];
   includeChecklistInInitial: boolean;
   updatedAt: string;
 }
 
-export type TabId = 'dashboard' | 'initial' | 'monthly' | 'checklist' | 'settings';
+export type TabId = 'dashboard' | 'initial' | 'monthly' | 'checklist' | 'todo' | 'settings';
