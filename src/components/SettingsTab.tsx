@@ -3,6 +3,7 @@ import {
   Copy,
   Download,
   LogOut,
+  RefreshCw,
   RotateCcw,
   Share2,
   Upload,
@@ -93,6 +94,21 @@ export function SettingsTab({
     };
     reader.readAsText(file);
     e.target.value = '';
+  };
+
+  const handleClearCacheAndReload = async () => {
+    try {
+      if ('serviceWorker' in navigator) {
+        const registrations = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(registrations.map((reg) => reg.unregister()));
+      }
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((key) => caches.delete(key)));
+      }
+    } finally {
+      window.location.reload();
+    }
   };
 
   return (
@@ -380,13 +396,21 @@ export function SettingsTab({
 
         <button
           type="button"
+          onClick={handleClearCacheAndReload}
+          className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 py-2.5 text-xs font-bold text-slate-700 active:scale-[0.99]"
+        >
+          <RefreshCw className="h-3.5 w-3.5" /> キャッシュをクリアして最新版に更新
+        </button>
+
+        <button
+          type="button"
           onClick={() => {
             if (window.confirm('入力内容を初期値にリセットしますか？')) {
               onReset();
               showToast('初期値にリセットしました');
             }
           }}
-          className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl bg-slate-100 py-2.5 text-xs font-bold text-slate-500 hover:text-rose-600"
+          className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-xl bg-slate-100 py-2.5 text-xs font-bold text-slate-500 hover:text-rose-600"
         >
           <RotateCcw className="h-3.5 w-3.5" /> データを初期値に戻す
         </button>
