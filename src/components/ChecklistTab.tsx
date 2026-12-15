@@ -204,35 +204,54 @@ export function ChecklistTab({ state, onUpdate }: ChecklistTabProps) {
             }`}
           >
             <div className="flex items-start justify-between gap-2">
-              <button
-                type="button"
-                onClick={() => updateItem(item.id, { purchased: !item.purchased })}
-                className="flex items-center gap-2.5 text-left"
-              >
-                <span
-                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors ${
-                    item.purchased
-                      ? 'border-emerald-500 bg-emerald-500 text-white'
-                      : 'border-slate-300 bg-white'
-                  }`}
+              <div className="flex min-w-0 flex-1 items-start gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => updateItem(item.id, { purchased: !item.purchased })}
+                  aria-label={item.purchased ? '未購入に戻す' : '購入済みにする'}
+                  className="mt-0.5"
                 >
-                  {item.purchased && <Check className="h-3.5 w-3.5 stroke-[3]" />}
-                </span>
-                <div>
                   <span
-                    className={`text-sm font-bold ${
-                      item.purchased ? 'text-slate-400 line-through' : 'text-slate-800'
+                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors ${
+                      item.purchased
+                        ? 'border-emerald-500 bg-emerald-500 text-white'
+                        : 'border-slate-300 bg-white'
                     }`}
                   >
-                    {item.name}
+                    {item.purchased && <Check className="h-3.5 w-3.5 stroke-[3]" />}
                   </span>
-                  <span className="ml-1.5 rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
-                    {CATEGORY_LABELS[item.category]}
-                  </span>
+                </button>
+                <div className="min-w-0 flex-1 space-y-1">
+                  <input
+                    type="text"
+                    value={item.name}
+                    onChange={(e) => updateItem(item.id, { name: e.target.value })}
+                    placeholder="アイテム名"
+                    className={`w-full rounded-lg border border-transparent bg-transparent px-1 py-0.5 text-sm font-bold focus:border-emerald-300 focus:bg-white focus:outline-none ${
+                      item.purchased
+                        ? 'text-slate-400 line-through'
+                        : 'text-slate-800'
+                    }`}
+                  />
+                  <select
+                    value={item.category}
+                    onChange={(e) =>
+                      updateItem(item.id, {
+                        category: e.target.value as ChecklistCategory,
+                      })
+                    }
+                    className="rounded-md border border-transparent bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 focus:border-emerald-300 focus:bg-white focus:outline-none"
+                  >
+                    {(Object.keys(CATEGORY_LABELS) as ChecklistCategory[]).map((key) => (
+                      <option key={key} value={key}>
+                        {CATEGORY_LABELS[key]}
+                      </option>
+                    ))}
+                  </select>
                 </div>
-              </button>
+              </div>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex shrink-0 items-center gap-1.5">
                 <span className="text-sm font-extrabold text-slate-800">
                   {formatYen(getChecklistItemAmount(item))}
                 </span>

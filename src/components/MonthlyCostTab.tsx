@@ -184,22 +184,43 @@ export function MonthlyCostTab({ state, onUpdate }: MonthlyCostTabProps) {
               }`}
             >
               <div className="flex items-start justify-between gap-2">
-                <label className="flex items-center gap-2.5">
+                <div className="flex min-w-0 flex-1 items-start gap-2.5">
                   <input
                     type="checkbox"
                     checked={item.enabled}
                     onChange={(e) => updateItem(item.id, { enabled: e.target.checked })}
-                    className="h-4 w-4 accent-indigo-600"
+                    className="mt-1.5 h-4 w-4 shrink-0 accent-indigo-600"
+                    aria-label="この項目を含める"
                   />
-                  <div>
-                    <span className="text-sm font-bold text-slate-800">{item.name}</span>
-                    <span className="ml-1.5 rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
-                      {CATEGORY_LABELS[item.category]}
-                    </span>
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <input
+                      type="text"
+                      value={item.name}
+                      onChange={(e) => updateItem(item.id, { name: e.target.value })}
+                      placeholder="項目名"
+                      className="w-full rounded-lg border border-transparent bg-transparent px-1 py-0.5 text-sm font-bold text-slate-800 focus:border-indigo-300 focus:bg-white focus:outline-none"
+                    />
+                    <select
+                      value={item.category}
+                      onChange={(e) =>
+                        updateItem(item.id, {
+                          category: e.target.value as MonthlyCostCategory,
+                        })
+                      }
+                      className="rounded-md border border-transparent bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 focus:border-indigo-300 focus:bg-white focus:outline-none"
+                    >
+                      {(Object.keys(CATEGORY_LABELS) as MonthlyCostCategory[]).map(
+                        (key) => (
+                          <option key={key} value={key}>
+                            {CATEGORY_LABELS[key]}
+                          </option>
+                        )
+                      )}
+                    </select>
                   </div>
-                </label>
+                </div>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex shrink-0 items-center gap-1.5">
                   <span className="text-sm font-extrabold text-slate-800">
                     {formatYen(amount)}
                   </span>

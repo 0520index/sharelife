@@ -122,28 +122,33 @@ export function TodoTab({ state, onUpdate }: TodoTabProps) {
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
-                  <button
-                    type="button"
-                    onClick={() => updateItem(item.id, { done: !item.done })}
-                    className="flex flex-1 items-start gap-2.5 text-left"
-                  >
-                    <span
-                      className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors ${
-                        item.done
-                          ? 'border-violet-500 bg-violet-500 text-white'
-                          : 'border-slate-300 bg-white'
-                      }`}
+                  <div className="flex min-w-0 flex-1 items-start gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => updateItem(item.id, { done: !item.done })}
+                      aria-label={item.done ? '未完了に戻す' : '完了にする'}
+                      className="mt-0.5"
                     >
-                      {item.done && <Check className="h-3.5 w-3.5 stroke-[3]" />}
-                    </span>
-                    <span
-                      className={`text-sm font-bold leading-snug ${
+                      <span
+                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors ${
+                          item.done
+                            ? 'border-violet-500 bg-violet-500 text-white'
+                            : 'border-slate-300 bg-white'
+                        }`}
+                      >
+                        {item.done && <Check className="h-3.5 w-3.5 stroke-[3]" />}
+                      </span>
+                    </button>
+                    <input
+                      type="text"
+                      value={item.title}
+                      onChange={(e) => updateItem(item.id, { title: e.target.value })}
+                      placeholder="やること"
+                      className={`w-full rounded-lg border border-transparent bg-transparent px-1 py-0.5 text-sm font-bold leading-snug focus:border-violet-300 focus:bg-white focus:outline-none ${
                         item.done ? 'text-slate-400 line-through' : 'text-slate-800'
                       }`}
-                    >
-                      {item.title}
-                    </span>
-                  </button>
+                    />
+                  </div>
 
                   <button
                     type="button"
@@ -155,7 +160,17 @@ export function TodoTab({ state, onUpdate }: TodoTabProps) {
                   </button>
                 </div>
 
-                <div className="mt-2 flex items-center justify-end">
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                  <select
+                    value={item.timing}
+                    onChange={(e) =>
+                      updateItem(item.id, { timing: e.target.value as TodoTiming })
+                    }
+                    className="rounded-md border border-transparent bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 focus:border-violet-300 focus:bg-white focus:outline-none"
+                  >
+                    <option value="before">{TIMING_LABELS.before}</option>
+                    <option value="after">{TIMING_LABELS.after}</option>
+                  </select>
                   <button
                     type="button"
                     onClick={() =>
