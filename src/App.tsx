@@ -6,6 +6,7 @@ import { InitialCostTab } from './components/InitialCostTab';
 import { MonthlyCostTab } from './components/MonthlyCostTab';
 import { SettingsTab } from './components/SettingsTab';
 import { TodoTab } from './components/TodoTab';
+import { UpdateBanner } from './components/UpdateBanner';
 import { useShareLifeStore } from './hooks/useShareLifeStore';
 import { TabId } from './types';
 
@@ -36,6 +37,7 @@ export function App() {
 
   return (
     <div className="min-h-dvh bg-slate-50">
+      <UpdateBanner />
       <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-slate-50 shadow-xl shadow-slate-200/60">
         {/* トップバー */}
         <header className="flex items-center justify-between px-4 pt-4 pb-2">
