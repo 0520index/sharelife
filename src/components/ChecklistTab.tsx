@@ -6,11 +6,13 @@ import {
   PayerType,
   ShareLifeState,
 } from '../types';
+import { swapItemsById } from '../utils/array';
 import {
   calculateInitialSummary,
   formatYen,
   getChecklistItemAmount,
 } from '../utils/calculations';
+import { ReorderButtons } from './ReorderButtons';
 
 interface ChecklistTabProps {
   state: ShareLifeState;
@@ -52,6 +54,17 @@ export function ChecklistTab({ state, onUpdate }: ChecklistTabProps) {
     onUpdate((prev) => ({
       ...prev,
       checklist: prev.checklist.filter((item) => item.id !== id),
+    }));
+  };
+
+  const moveVisibleItem = (visibleIndex: number, direction: 'up' | 'down') => {
+    const neighborIndex = direction === 'up' ? visibleIndex - 1 : visibleIndex + 1;
+    const current = filteredItems[visibleIndex];
+    const neighbor = filteredItems[neighborIndex];
+    if (!current || !neighbor) return;
+    onUpdate((prev) => ({
+      ...prev,
+      checklist: swapItemsById(prev.checklist, current.id, neighbor.id),
     }));
   };
 
@@ -194,7 +207,7 @@ export function ChecklistTab({ state, onUpdate }: ChecklistTabProps) {
 
       {/* アイテム一覧 */}
       <div className="space-y-2.5">
-        {filteredItems.map((item) => (
+        {filteredItems.map((item, index) => (
           <div
             key={item.id}
             className={`rounded-2xl border bg-white p-3.5 shadow-sm transition-all ${
@@ -205,6 +218,12 @@ export function ChecklistTab({ state, onUpdate }: ChecklistTabProps) {
           >
             <div className="flex items-start justify-between gap-2">
               <div className="flex min-w-0 flex-1 items-start gap-2.5">
+                <ReorderButtons
+                  canMoveUp={index > 0}
+                  canMoveDown={index < filteredItems.length - 1}
+                  onMoveUp={() => moveVisibleItem(index, 'up')}
+                  onMoveDown={() => moveVisibleItem(index, 'down')}
+                />
                 <button
                   type="button"
                   onClick={() => updateItem(item.id, { purchased: !item.purchased })}

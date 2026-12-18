@@ -6,11 +6,13 @@ import {
   PayerType,
   ShareLifeState,
 } from '../types';
+import { moveItemInArray } from '../utils/array';
 import {
   calculateInitialSummary,
   formatYen,
   getInitialCostItemAmount,
 } from '../utils/calculations';
+import { ReorderButtons } from './ReorderButtons';
 
 interface InitialCostTabProps {
   state: ShareLifeState;
@@ -54,6 +56,13 @@ export function InitialCostTab({ state, onUpdate }: InitialCostTabProps) {
     onUpdate((prev) => ({
       ...prev,
       initialCosts: prev.initialCosts.filter((item) => item.id !== id),
+    }));
+  };
+
+  const moveItem = (index: number, direction: 'up' | 'down') => {
+    onUpdate((prev) => ({
+      ...prev,
+      initialCosts: moveItemInArray(prev.initialCosts, index, direction),
     }));
   };
 
@@ -246,7 +255,7 @@ export function InitialCostTab({ state, onUpdate }: InitialCostTabProps) {
           </form>
         )}
 
-        {state.initialCosts.map((item) => {
+        {state.initialCosts.map((item, index) => {
           const calculated = getInitialCostItemAmount(item, state.property);
           return (
             <div
@@ -257,6 +266,12 @@ export function InitialCostTab({ state, onUpdate }: InitialCostTabProps) {
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex min-w-0 flex-1 items-start gap-2.5">
+                  <ReorderButtons
+                    canMoveUp={index > 0}
+                    canMoveDown={index < state.initialCosts.length - 1}
+                    onMoveUp={() => moveItem(index, 'up')}
+                    onMoveDown={() => moveItem(index, 'down')}
+                  />
                   <input
                     type="checkbox"
                     checked={item.enabled}

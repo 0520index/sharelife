@@ -6,11 +6,13 @@ import {
   PayerType,
   ShareLifeState,
 } from '../types';
+import { moveItemInArray } from '../utils/array';
 import {
   calculateMonthlySummary,
   formatYen,
   getMonthlyCostItemAmount,
 } from '../utils/calculations';
+import { ReorderButtons } from './ReorderButtons';
 
 interface MonthlyCostTabProps {
   state: ShareLifeState;
@@ -45,6 +47,13 @@ export function MonthlyCostTab({ state, onUpdate }: MonthlyCostTabProps) {
     onUpdate((prev) => ({
       ...prev,
       monthlyCosts: prev.monthlyCosts.filter((item) => item.id !== id),
+    }));
+  };
+
+  const moveItem = (index: number, direction: 'up' | 'down') => {
+    onUpdate((prev) => ({
+      ...prev,
+      monthlyCosts: moveItemInArray(prev.monthlyCosts, index, direction),
     }));
   };
 
@@ -174,7 +183,7 @@ export function MonthlyCostTab({ state, onUpdate }: MonthlyCostTabProps) {
           </form>
         )}
 
-        {state.monthlyCosts.map((item) => {
+        {state.monthlyCosts.map((item, index) => {
           const amount = getMonthlyCostItemAmount(item, state.property);
           return (
             <div
@@ -185,6 +194,12 @@ export function MonthlyCostTab({ state, onUpdate }: MonthlyCostTabProps) {
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex min-w-0 flex-1 items-start gap-2.5">
+                  <ReorderButtons
+                    canMoveUp={index > 0}
+                    canMoveDown={index < state.monthlyCosts.length - 1}
+                    onMoveUp={() => moveItem(index, 'up')}
+                    onMoveDown={() => moveItem(index, 'down')}
+                  />
                   <input
                     type="checkbox"
                     checked={item.enabled}

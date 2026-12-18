@@ -6,6 +6,8 @@ import {
   TodoItem,
   TodoTiming,
 } from '../types';
+import { swapItemsById } from '../utils/array';
+import { ReorderButtons } from './ReorderButtons';
 
 interface TodoTabProps {
   state: ShareLifeState;
@@ -51,6 +53,21 @@ export function TodoTab({ state, onUpdate }: TodoTabProps) {
     onUpdate((prev) => ({
       ...prev,
       todos: (prev.todos ?? []).filter((item) => item.id !== id),
+    }));
+  };
+
+  const moveVisibleItem = (
+    visibleItems: TodoItem[],
+    visibleIndex: number,
+    direction: 'up' | 'down'
+  ) => {
+    const neighborIndex = direction === 'up' ? visibleIndex - 1 : visibleIndex + 1;
+    const current = visibleItems[visibleIndex];
+    const neighbor = visibleItems[neighborIndex];
+    if (!current || !neighbor) return;
+    onUpdate((prev) => ({
+      ...prev,
+      todos: swapItemsById(prev.todos ?? [], current.id, neighbor.id),
     }));
   };
 
@@ -112,7 +129,7 @@ export function TodoTab({ state, onUpdate }: TodoTabProps) {
           </div>
         ) : (
           <div className="space-y-2">
-            {visible.map((item) => (
+            {visible.map((item, index) => (
               <div
                 key={item.id}
                 className={`rounded-2xl border bg-white p-3.5 shadow-sm transition-all ${
@@ -123,6 +140,12 @@ export function TodoTab({ state, onUpdate }: TodoTabProps) {
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex min-w-0 flex-1 items-start gap-2.5">
+                    <ReorderButtons
+                      canMoveUp={index > 0}
+                      canMoveDown={index < visible.length - 1}
+                      onMoveUp={() => moveVisibleItem(visible, index, 'up')}
+                      onMoveDown={() => moveVisibleItem(visible, index, 'down')}
+                    />
                     <button
                       type="button"
                       onClick={() => updateItem(item.id, { done: !item.done })}
