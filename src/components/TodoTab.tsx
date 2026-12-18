@@ -6,8 +6,7 @@ import {
   TodoItem,
   TodoTiming,
 } from '../types';
-import { swapItemsById } from '../utils/array';
-import { ReorderButtons } from './ReorderButtons';
+import { SortableItem, SortableList, reorderByIds } from './SortableList';
 
 interface TodoTabProps {
   state: ShareLifeState;
@@ -53,21 +52,6 @@ export function TodoTab({ state, onUpdate }: TodoTabProps) {
     onUpdate((prev) => ({
       ...prev,
       todos: (prev.todos ?? []).filter((item) => item.id !== id),
-    }));
-  };
-
-  const moveVisibleItem = (
-    visibleItems: TodoItem[],
-    visibleIndex: number,
-    direction: 'up' | 'down'
-  ) => {
-    const neighborIndex = direction === 'up' ? visibleIndex - 1 : visibleIndex + 1;
-    const current = visibleItems[visibleIndex];
-    const neighbor = visibleItems[neighborIndex];
-    if (!current || !neighbor) return;
-    onUpdate((prev) => ({
-      ...prev,
-      todos: swapItemsById(prev.todos ?? [], current.id, neighbor.id),
     }));
   };
 
@@ -128,91 +112,109 @@ export function TodoTab({ state, onUpdate }: TodoTabProps) {
             該当するタスクはありません
           </div>
         ) : (
-          <div className="space-y-2">
-            {visible.map((item, index) => (
-              <div
-                key={item.id}
-                className={`rounded-2xl border bg-white p-3.5 shadow-sm transition-all ${
-                  item.done
-                    ? 'border-violet-200/80 bg-violet-50/30'
-                    : 'border-slate-200/80'
-                }`}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex min-w-0 flex-1 items-start gap-2.5">
-                    <ReorderButtons
-                      canMoveUp={index > 0}
-                      canMoveDown={index < visible.length - 1}
-                      onMoveUp={() => moveVisibleItem(visible, index, 'up')}
-                      onMoveDown={() => moveVisibleItem(visible, index, 'down')}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => updateItem(item.id, { done: !item.done })}
-                      aria-label={item.done ? '未完了に戻す' : '完了にする'}
-                      className="mt-0.5"
-                    >
-                      <span
-                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors ${
-                          item.done
-                            ? 'border-violet-500 bg-violet-500 text-white'
-                            : 'border-slate-300 bg-white'
-                        }`}
-                      >
-                        {item.done && <Check className="h-3.5 w-3.5 stroke-[3]" />}
-                      </span>
-                    </button>
-                    <input
-                      type="text"
-                      value={item.title}
-                      onChange={(e) => updateItem(item.id, { title: e.target.value })}
-                      placeholder="やること"
-                      className={`w-full rounded-lg border border-transparent bg-transparent px-1 py-0.5 text-sm font-bold leading-snug focus:border-violet-300 focus:bg-white focus:outline-none ${
-                        item.done ? 'text-slate-400 line-through' : 'text-slate-800'
+          <SortableList
+            items={visible}
+            onReorder={(activeId, overId) =>
+              onUpdate((prev) => ({
+                ...prev,
+                todos: reorderByIds(prev.todos ?? [], activeId, overId),
+              }))
+            }
+          >
+            <div className="space-y-2">
+              {visible.map((item) => (
+                <SortableItem key={item.id} id={item.id}>
+                  {(dragHandle) => (
+                    <div
+                      className={`rounded-2xl border bg-white p-3.5 shadow-sm transition-all ${
+                        item.done
+                          ? 'border-violet-200/80 bg-violet-50/30'
+                          : 'border-slate-200/80'
                       }`}
-                    />
-                  </div>
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex min-w-0 flex-1 items-start gap-2.5">
+                          {dragHandle}
+                          <button
+                            type="button"
+                            onClick={() => updateItem(item.id, { done: !item.done })}
+                            aria-label={item.done ? '未完了に戻す' : '完了にする'}
+                            className="mt-0.5"
+                          >
+                            <span
+                              className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors ${
+                                item.done
+                                  ? 'border-violet-500 bg-violet-500 text-white'
+                                  : 'border-slate-300 bg-white'
+                              }`}
+                            >
+                              {item.done && (
+                                <Check className="h-3.5 w-3.5 stroke-[3]" />
+                              )}
+                            </span>
+                          </button>
+                          <input
+                            type="text"
+                            value={item.title}
+                            onChange={(e) =>
+                              updateItem(item.id, { title: e.target.value })
+                            }
+                            placeholder="やること"
+                            className={`w-full rounded-lg border border-transparent bg-transparent px-1 py-0.5 text-sm font-bold leading-snug focus:border-violet-300 focus:bg-white focus:outline-none ${
+                              item.done
+                                ? 'text-slate-400 line-through'
+                                : 'text-slate-800'
+                            }`}
+                          />
+                        </div>
 
-                  <button
-                    type="button"
-                    onClick={() => deleteItem(item.id)}
-                    aria-label="削除"
-                    className="rounded-lg p-1 text-slate-300 hover:bg-slate-100 hover:text-rose-500"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
+                        <button
+                          type="button"
+                          onClick={() => deleteItem(item.id)}
+                          aria-label="削除"
+                          className="rounded-lg p-1 text-slate-300 hover:bg-slate-100 hover:text-rose-500"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
 
-                <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                  <select
-                    value={item.timing}
-                    onChange={(e) =>
-                      updateItem(item.id, { timing: e.target.value as TodoTiming })
-                    }
-                    className="rounded-md border border-transparent bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 focus:border-violet-300 focus:bg-white focus:outline-none"
-                  >
-                    <option value="before">{TIMING_LABELS.before}</option>
-                    <option value="after">{TIMING_LABELS.after}</option>
-                  </select>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      updateItem(item.id, { assignee: cycleAssignee(item.assignee) })
-                    }
-                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                      item.assignee === 'both'
-                        ? 'bg-violet-50 text-violet-700'
-                        : item.assignee === 'partnerA'
-                          ? 'bg-sky-50 text-sky-600'
-                          : 'bg-amber-50 text-amber-600'
-                    }`}
-                  >
-                    担当: {getAssigneeLabel(item.assignee)}
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
+                      <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                        <select
+                          value={item.timing}
+                          onChange={(e) =>
+                            updateItem(item.id, {
+                              timing: e.target.value as TodoTiming,
+                            })
+                          }
+                          className="rounded-md border border-transparent bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 focus:border-violet-300 focus:bg-white focus:outline-none"
+                        >
+                          <option value="before">{TIMING_LABELS.before}</option>
+                          <option value="after">{TIMING_LABELS.after}</option>
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateItem(item.id, {
+                              assignee: cycleAssignee(item.assignee),
+                            })
+                          }
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                            item.assignee === 'both'
+                              ? 'bg-violet-50 text-violet-700'
+                              : item.assignee === 'partnerA'
+                                ? 'bg-sky-50 text-sky-600'
+                                : 'bg-amber-50 text-amber-600'
+                          }`}
+                        >
+                          担当: {getAssigneeLabel(item.assignee)}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </SortableItem>
+              ))}
+            </div>
+          </SortableList>
         )}
       </section>
     );

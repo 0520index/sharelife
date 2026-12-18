@@ -6,13 +6,12 @@ import {
   PayerType,
   ShareLifeState,
 } from '../types';
-import { moveItemInArray } from '../utils/array';
 import {
   calculateInitialSummary,
   formatYen,
   getInitialCostItemAmount,
 } from '../utils/calculations';
-import { ReorderButtons } from './ReorderButtons';
+import { SortableItem, SortableList, reorderByIds } from './SortableList';
 
 interface InitialCostTabProps {
   state: ShareLifeState;
@@ -56,13 +55,6 @@ export function InitialCostTab({ state, onUpdate }: InitialCostTabProps) {
     onUpdate((prev) => ({
       ...prev,
       initialCosts: prev.initialCosts.filter((item) => item.id !== id),
-    }));
-  };
-
-  const moveItem = (index: number, direction: 'up' | 'down') => {
-    onUpdate((prev) => ({
-      ...prev,
-      initialCosts: moveItemInArray(prev.initialCosts, index, direction),
     }));
   };
 
@@ -255,142 +247,164 @@ export function InitialCostTab({ state, onUpdate }: InitialCostTabProps) {
           </form>
         )}
 
-        {state.initialCosts.map((item, index) => {
-          const calculated = getInitialCostItemAmount(item, state.property);
-          return (
-            <div
-              key={item.id}
-              className={`rounded-2xl border bg-white p-3.5 shadow-sm transition-opacity ${
-                item.enabled ? 'border-slate-200/80' : 'border-slate-100 opacity-55'
-              }`}
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex min-w-0 flex-1 items-start gap-2.5">
-                  <ReorderButtons
-                    canMoveUp={index > 0}
-                    canMoveDown={index < state.initialCosts.length - 1}
-                    onMoveUp={() => moveItem(index, 'up')}
-                    onMoveDown={() => moveItem(index, 'down')}
-                  />
-                  <input
-                    type="checkbox"
-                    checked={item.enabled}
-                    onChange={(e) => updateItem(item.id, { enabled: e.target.checked })}
-                    className="mt-1.5 h-4 w-4 shrink-0 accent-rose-500"
-                    aria-label="この項目を含める"
-                  />
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <input
-                      type="text"
-                      value={item.name}
-                      onChange={(e) => updateItem(item.id, { name: e.target.value })}
-                      placeholder="項目名"
-                      className="w-full rounded-lg border border-transparent bg-transparent px-1 py-0.5 text-sm font-bold text-slate-800 focus:border-rose-300 focus:bg-white focus:outline-none"
-                    />
-                    <select
-                      value={item.category}
-                      onChange={(e) =>
-                        updateItem(item.id, {
-                          category: e.target.value as InitialCostCategory,
-                        })
-                      }
-                      className="rounded-md border border-transparent bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 focus:border-rose-300 focus:bg-white focus:outline-none"
+        <SortableList
+          items={state.initialCosts}
+          onReorder={(activeId, overId) =>
+            onUpdate((prev) => ({
+              ...prev,
+              initialCosts: reorderByIds(prev.initialCosts, activeId, overId),
+            }))
+          }
+        >
+          <div className="space-y-2.5">
+            {state.initialCosts.map((item) => {
+              const calculated = getInitialCostItemAmount(item, state.property);
+              return (
+                <SortableItem key={item.id} id={item.id}>
+                  {(dragHandle) => (
+                    <div
+                      className={`rounded-2xl border bg-white p-3.5 shadow-sm transition-opacity ${
+                        item.enabled
+                          ? 'border-slate-200/80'
+                          : 'border-slate-100 opacity-55'
+                      }`}
                     >
-                      {(Object.keys(CATEGORY_LABELS) as InitialCostCategory[]).map(
-                        (key) => (
-                          <option key={key} value={key}>
-                            {CATEGORY_LABELS[key]}
-                          </option>
-                        )
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex min-w-0 flex-1 items-start gap-2.5">
+                          {dragHandle}
+                          <input
+                            type="checkbox"
+                            checked={item.enabled}
+                            onChange={(e) =>
+                              updateItem(item.id, { enabled: e.target.checked })
+                            }
+                            className="mt-1.5 h-4 w-4 shrink-0 accent-rose-500"
+                            aria-label="この項目を含める"
+                          />
+                          <div className="min-w-0 flex-1 space-y-1">
+                            <input
+                              type="text"
+                              value={item.name}
+                              onChange={(e) =>
+                                updateItem(item.id, { name: e.target.value })
+                              }
+                              placeholder="項目名"
+                              className="w-full rounded-lg border border-transparent bg-transparent px-1 py-0.5 text-sm font-bold text-slate-800 focus:border-rose-300 focus:bg-white focus:outline-none"
+                            />
+                            <select
+                              value={item.category}
+                              onChange={(e) =>
+                                updateItem(item.id, {
+                                  category: e.target.value as InitialCostCategory,
+                                })
+                              }
+                              className="rounded-md border border-transparent bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 focus:border-rose-300 focus:bg-white focus:outline-none"
+                            >
+                              {(
+                                Object.keys(CATEGORY_LABELS) as InitialCostCategory[]
+                              ).map((key) => (
+                                <option key={key} value={key}>
+                                  {CATEGORY_LABELS[key]}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        </div>
+
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          <span className="text-sm font-extrabold text-slate-800">
+                            {formatYen(calculated)}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => deleteItem(item.id)}
+                            aria-label="削除"
+                            className="rounded-lg p-1 text-slate-300 hover:bg-slate-100 hover:text-rose-500"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </div>
+
+                      {item.enabled && (
+                        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateItem(item.id, {
+                                  calcType:
+                                    item.calcType === 'fixed'
+                                      ? 'rentMultiplier'
+                                      : 'fixed',
+                                })
+                              }
+                              className="rounded-lg bg-slate-100 px-2 py-1 text-[11px] font-semibold text-slate-600"
+                            >
+                              {item.calcType === 'rentMultiplier'
+                                ? '家賃倍率'
+                                : '定額'}
+                            </button>
+
+                            {item.calcType === 'rentMultiplier' ? (
+                              <div className="flex items-center gap-1">
+                                <input
+                                  type="number"
+                                  step="0.1"
+                                  min="0"
+                                  value={item.multiplier}
+                                  onChange={(e) =>
+                                    updateItem(item.id, {
+                                      multiplier: Number(e.target.value) || 0,
+                                    })
+                                  }
+                                  className="w-16 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-right text-xs font-bold"
+                                />
+                                <span className="text-xs text-slate-500">ヶ月分</span>
+                              </div>
+                            ) : (
+                              <div className="flex items-center gap-1">
+                                <input
+                                  type="number"
+                                  inputMode="numeric"
+                                  min="0"
+                                  value={item.amount || ''}
+                                  onChange={(e) =>
+                                    updateItem(item.id, {
+                                      amount: Number(e.target.value) || 0,
+                                    })
+                                  }
+                                  className="w-24 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-right text-xs font-bold"
+                                />
+                                <span className="text-xs text-slate-500">円</span>
+                              </div>
+                            )}
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateItem(item.id, { payer: cyclePayer(item.payer) })
+                            }
+                            className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                              item.payer === 'split'
+                                ? 'bg-rose-50 text-rose-600'
+                                : item.payer === 'partnerA'
+                                  ? 'bg-sky-50 text-sky-600'
+                                  : 'bg-amber-50 text-amber-600'
+                            }`}
+                          >
+                            {getPayerLabel(item.payer)}
+                          </button>
+                        </div>
                       )}
-                    </select>
-                  </div>
-                </div>
-
-                <div className="flex shrink-0 items-center gap-1.5">
-                  <span className="text-sm font-extrabold text-slate-800">
-                    {formatYen(calculated)}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => deleteItem(item.id)}
-                    aria-label="削除"
-                    className="rounded-lg p-1 text-slate-300 hover:bg-slate-100 hover:text-rose-500"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
-
-              {item.enabled && (
-                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        updateItem(item.id, {
-                          calcType:
-                            item.calcType === 'fixed' ? 'rentMultiplier' : 'fixed',
-                        })
-                      }
-                      className="rounded-lg bg-slate-100 px-2 py-1 text-[11px] font-semibold text-slate-600"
-                    >
-                      {item.calcType === 'rentMultiplier' ? '家賃倍率' : '定額'}
-                    </button>
-
-                    {item.calcType === 'rentMultiplier' ? (
-                      <div className="flex items-center gap-1">
-                        <input
-                          type="number"
-                          step="0.1"
-                          min="0"
-                          value={item.multiplier}
-                          onChange={(e) =>
-                            updateItem(item.id, {
-                              multiplier: Number(e.target.value) || 0,
-                            })
-                          }
-                          className="w-16 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-right text-xs font-bold"
-                        />
-                        <span className="text-xs text-slate-500">ヶ月分</span>
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-1">
-                        <input
-                          type="number"
-                          inputMode="numeric"
-                          min="0"
-                          value={item.amount || ''}
-                          onChange={(e) =>
-                            updateItem(item.id, {
-                              amount: Number(e.target.value) || 0,
-                            })
-                          }
-                          className="w-24 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-right text-xs font-bold"
-                        />
-                        <span className="text-xs text-slate-500">円</span>
-                      </div>
-                    )}
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => updateItem(item.id, { payer: cyclePayer(item.payer) })}
-                    className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
-                      item.payer === 'split'
-                        ? 'bg-rose-50 text-rose-600'
-                        : item.payer === 'partnerA'
-                          ? 'bg-sky-50 text-sky-600'
-                          : 'bg-amber-50 text-amber-600'
-                    }`}
-                  >
-                    {getPayerLabel(item.payer)}
-                  </button>
-                </div>
-              )}
-            </div>
-          );
-        })}
+                    </div>
+                  )}
+                </SortableItem>
+              );
+            })}
+          </div>
+        </SortableList>
       </section>
     </div>
   );
